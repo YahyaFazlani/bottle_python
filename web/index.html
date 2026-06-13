@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bottle &mdash; web shell</title>
+  <meta name="description" content="An in-browser REPL for the Bottle programming language, running entirely client-side via Pyodide (Python on WebAssembly)." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- CRT screen -->
+  <main class="crt" id="screen">
+    <div class="bezel">
+      <div class="titlebar">
+        <span class="dot red"></span>
+        <span class="dot amber"></span>
+        <span class="dot green"></span>
+        <span class="title">bottle &#127870; &mdash; web shell</span>
+      </div>
+
+      <!-- Scrollback + live prompt live here -->
+      <div class="terminal" id="terminal" tabindex="0">
+        <div class="output" id="output"></div>
+        <div class="inputline" id="inputline" hidden>
+          <span class="prompt">bottle &gt;&gt;</span>
+          <input
+            id="cmd"
+            class="cmd"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            aria-label="Bottle REPL input"
+          />
+        </div>
+      </div>
+
+      <div class="scanlines" aria-hidden="true"></div>
+      <div class="flicker" aria-hidden="true"></div>
+    </div>
+  </main>
+
+  <!-- Pyodide from the free jsDelivr CDN -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

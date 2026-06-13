@@ -28,5 +28,6 @@ class Shell:
             if error: print(error.as_string())
             else: print(result)
 
-shell = Shell("<stdin>")
-shell.run_shell()
+if __name__ == "__main__":
+    shell = Shell("<stdin>")
+    shell.run_shell()

@@ -1,0 +1,54 @@
+name: Deploy web shell to GitHub Pages
+
+# Deploys the Pyodide-powered Bottle web shell. The build step copies the
+# interpreter .py files into web/lib/ and regenerates web/manifest.json, so the
+# deployed shell always reflects the latest language code — no frontend changes
+# needed when you add features or fix bugs.
+#
+# NOTE: trigger is `main` by default. If you want the live site to track this
+# feature branch instead, add it to the `branches` list below (and point your
+# Pages "source" at GitHub Actions in repo Settings → Pages).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow one concurrent deployment; cancel in-progress runs on new pushes.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Build manifest and copy interpreter sources
+        run: python web/build_manifest.py
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
