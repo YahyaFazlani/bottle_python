@@ -1,0 +1,180 @@
+:root {
+  --phosphor: #33ff66;
+  --phosphor-dim: #1f9e3f;
+  --phosphor-glow: rgba(51, 255, 102, 0.55);
+  --amber: #ffb454;
+  --error: #ff5f5f;
+  --bg: #020a04;
+  --screen-bg: #04140a;
+  --font: "SF Mono", "Cascadia Code", "JetBrains Mono", "Fira Code",
+    Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(circle at 50% 30%, #0a1d10 0%, var(--bg) 70%, #000 100%);
+  color: var(--phosphor);
+  font-family: var(--font);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(8px, 3vw, 48px);
+}
+
+/* ---- CRT shell ------------------------------------------------------- */
+.crt {
+  width: min(900px, 100%);
+  height: min(640px, 90vh);
+  perspective: 1200px;
+}
+
+.bezel {
+  position: relative;
+  height: 100%;
+  background: var(--screen-bg);
+  border-radius: 18px;
+  padding: 14px 16px 18px;
+  border: 2px solid #0c2b16;
+  box-shadow:
+    0 0 0 6px #071a0d,
+    0 0 0 8px #03100a,
+    0 24px 60px rgba(0, 0, 0, 0.7),
+    inset 0 0 80px rgba(0, 0, 0, 0.85),
+    inset 0 0 140px rgba(8, 40, 20, 0.5);
+  overflow: hidden;
+  /* gentle screen curvature */
+  transform: rotateX(0.6deg);
+}
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(51, 255, 102, 0.15);
+  user-select: none;
+}
+
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  opacity: 0.8;
+}
+.dot.red { background: #ff5f56; }
+.dot.amber { background: #ffbd2e; }
+.dot.green { background: #27c93f; }
+
+.title {
+  margin-left: 8px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--phosphor-dim);
+  text-shadow: 0 0 6px var(--phosphor-glow);
+}
+
+/* ---- Terminal -------------------------------------------------------- */
+.terminal {
+  position: relative;
+  height: calc(100% - 36px);
+  overflow-y: auto;
+  font-size: clamp(13px, 1.6vw, 15px);
+  line-height: 1.5;
+  text-shadow: 0 0 6px var(--phosphor-glow);
+  z-index: 2;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--phosphor-dim) transparent;
+}
+.terminal::-webkit-scrollbar { width: 8px; }
+.terminal::-webkit-scrollbar-thumb {
+  background: var(--phosphor-dim);
+  border-radius: 4px;
+}
+
+.output {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.line { display: block; }
+.line.echo .prompt { margin-right: 8px; }
+.line.result { color: var(--phosphor); }
+.line.error { color: var(--error); text-shadow: 0 0 6px rgba(255, 95, 95, 0.5); }
+.line.system { color: var(--amber); text-shadow: 0 0 6px rgba(255, 180, 84, 0.5); }
+.line.dim { color: var(--phosphor-dim); }
+
+.prompt {
+  color: var(--amber);
+  text-shadow: 0 0 6px rgba(255, 180, 84, 0.6);
+  user-select: none;
+}
+
+/* live input row */
+.inputline {
+  display: flex;
+  align-items: baseline;
+}
+.inputline .prompt { margin-right: 8px; }
+
+.cmd {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--phosphor);
+  font: inherit;
+  text-shadow: 0 0 6px var(--phosphor-glow);
+  caret-color: var(--phosphor);
+  padding: 0;
+}
+
+/* ---- CRT overlays ---------------------------------------------------- */
+.scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.28) 3px,
+    rgba(0, 0, 0, 0.28) 4px
+  );
+  border-radius: 18px;
+  /* subtle vignette toward edges */
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.6);
+}
+
+.flicker {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: rgba(51, 255, 102, 0.02);
+  animation: flicker 6s infinite steps(60);
+  border-radius: 18px;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 0.10; }
+  50% { opacity: 0.16; }
+  10% { opacity: 0.12; }
+  73% { opacity: 0.08; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flicker { animation: none; }
+}
